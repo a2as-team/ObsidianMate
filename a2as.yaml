@@ -1,0 +1,299 @@
+manifest:
+  version: "0.1.3"
+  schema: https://a2as.org/cert/schema
+  subject:
+    name: fawzy-ai-explorer/obsidianmate
+    source: https://github.com/fawzy-ai-explorer/obsidianmate
+    branch: main
+    commit: "4d59cd2f"
+    scope: [src/core/obsidian_mate/agent.py, src/core/obsidian_mate/sub_agents/chat_agent.py, src/core/obsidian_mate/sub_agents/excalidraw_interaction_agent.py,
+      src/core/obsidian_mate/sub_agents/markdown_agent.py, src/core/obsidian_mate/sub_agents/obsidian_interaction_agent.py,
+      src/core/obsidian_mate/sub_agents/smart_notes_agent.py, src/core/obsidian_mate/sub_agents/summary_agent.py, src/core/obsidian_mate/sub_agents/transcript_agent.py,
+      src/core/tools/excalidraw_interaction_tool.py, src/core/tools/obsidian_interaction_tool.py, src/core/tools/smart_notes_tool.py,
+      src/core/tools/youtube_transcript_tool.py]
+  issued:
+    by: A2AS.org
+    at: '2026-02-11T16:41:43Z'
+    url: https://a2as.org/certified/agents/fawzy-ai-explorer/obsidianmate
+  signatures:
+    digest: sha256:JjBF4WyKFEYJZObXeL8EJ3qv3JYjf1W3rggNBKQSFfc
+    key: ed25519:F-Z4daOrfFmftGYwV4gPfOlU_LdTAu-r9_3sMwbeq1Q
+    sig: ed25519:xJQnbb29896vrF0p4M6FBPEOepIEPMANQ2sCAKXQ2gRjaxV74WC0PlEdoGSAn2ZiHjcsz4wQfISiT4aQCCHdDw
+
+agents:
+  agent.smart_notes_pipeline_tool:
+    type: instance
+    params:
+      name: AgentNameEnum.SMART_NOTE_PIPELINE_AGENT
+      sub_agents: [ExtractConversationAgent, conversation_filter_agent, conversation_summary_agent]
+  chat_agent:
+    type: instance
+    models: [app_settings.CHAT_MODEL_NAME]
+    tools: [google_search]
+    params:
+      name: AgentNameEnum.CHAT_AGENT
+      description: A simple agent that can answer general questions.
+      instruction: template_parser.get(chat, INSTRUCTIONS)
+      before_agent_callback: logger.info
+      after_agent_callback: logger.info
+      before_model_callback: logger.info
+      after_model_callback: logger.info
+      before_tool_callback: logger.info
+      after_tool_callback: logger.info
+  excalidraw_interaction_agent:
+    type: instance
+    models: [LiteLlm]
+    tools: [excalidraw_tool]
+    mcp: [excalidraw_tool]
+    params:
+      name: AgentNameEnum.EXCALIDRAW_INTERACTION_AGENT
+      description: A simple agent that can manage obsigian interactions.
+      instruction: template_parser.get(interact_excalidraw, INSTRUCTIONS)
+      before_agent_callback: logger.info
+      after_agent_callback: logger.info
+      before_model_callback: logger.info
+      after_model_callback: logger.info
+      before_tool_callback: logger.info
+      after_tool_callback: logger.info
+  markdown_agent:
+    type: instance
+    models: [app_settings.MARKDOWN_MODEL_NAME]
+    params:
+      name: AgentNameEnum.MARKDOWN_FORMATTER_AGENT
+      description: A simple agent that can answer general questions.
+      instruction: template_parser.get(markdown, INSTRUCTIONS)
+      output_key: markdown
+      before_agent_callback: logger.info
+      after_agent_callback: logger.info
+      before_model_callback: logger.info
+      after_model_callback: logger.info
+  obsidian_interaction_agent:
+    type: instance
+    models: [LiteLlm]
+    tools: [obsidian_tool]
+    mcp: [obsidian_tool]
+    params:
+      name: AgentNameEnum.OBSIDIAN_INTERACTION_AGENT
+      description: A simple agent that can manage obsigian interactions.
+      instruction: template_parser.get(interact_obsidian, INSTRUCTIONS)
+      before_agent_callback: logger.info
+      after_agent_callback: logger.info
+      before_model_callback: logger.info
+      after_model_callback: logger.info
+      before_tool_callback: logger.info
+      after_tool_callback: logger.info
+  obsidian_mate_agent:
+    type: instance
+    models: [LiteLlm]
+    tools: [agent_tool, agent_tool, agent_tool, agent_tool]
+    params:
+      name: AgentNameEnum.OBSIDIAN_MATE_AGENT
+      description: Helpfull obsidian support agent
+      instruction: template_parser.get(root, INSTRUCTIONS)
+      before_agent_callback: logger.info
+      after_agent_callback: logger.info
+      before_model_callback: logger.info
+      after_model_callback: logger.info
+      before_tool_callback: logger.info
+      after_tool_callback: logger.info
+  smart_notes_pipeline:
+    type: instance
+    models: [LiteLlm]
+    params:
+      name: AgentNameEnum.SMART_NOTE_PIPELINE_AGENT
+      description: An agent that filters irrelevant content from a conversation, and summarize the conversation in markdown
+        format.
+      instruction: template_parser.get(take_notes, INSTRUCTIONS)
+      output_key: final_notes
+      before_agent_callback: logger.info
+      after_agent_callback: logger.info
+      before_model_callback: logger.info
+      after_model_callback: logger.info
+      sub_agents: [text_summary_agent]
+  text_summary_agent:
+    type: instance
+    models: [LiteLlm]
+    params:
+      name: AgentNameEnum.TEXT_SUMMARY_AGENT
+      description: An agent that summarize text.
+      instruction: template_parser.get(summarize, INSTRUCTIONS)
+      output_key: text_summary
+      before_agent_callback: logger.info
+      after_agent_callback: logger.info
+      before_model_callback: logger.info
+      after_model_callback: logger.info
+  yt_transcript_agent:
+    type: instance
+    models: [LiteLlm]
+    tools: [transcript_tool]
+    mcp: [transcript_tool]
+    params:
+      name: AgentNameEnum.YOUTUBE_TRANSCRIPT_AGENT
+      description: A simple agent that can extract transcripts from YouTube videos.
+      instruction: template_parser.get(get_transcript, INSTRUCTIONS)
+      output_key: video_transcript
+      before_agent_callback: logger.info
+      after_agent_callback: logger.info
+      before_model_callback: logger.info
+      after_model_callback: logger.info
+      before_tool_callback: logger.info
+      after_tool_callback: logger.info
+
+models:
+  app_settings.CHAT_MODEL_NAME:
+    type: function
+    agents: [chat_agent]
+    params:
+      wrapper: Gemini
+      model: app_settings.CHAT_MODEL_NAME
+      retry_options: retry_config
+  app_settings.MARKDOWN_MODEL_NAME:
+    type: function
+    agents: [markdown_agent]
+    params:
+      wrapper: Gemini
+      model: app_settings.MARKDOWN_MODEL_NAME
+      retry_options: retry_config
+  LiteLlm:
+    type: function
+    agents: [obsidian_interaction_agent, obsidian_mate_agent, yt_transcript_agent, text_summary_agent, excalidraw_interaction_agent,
+      smart_notes_pipeline]
+    params:
+      wrapper: LiteLlm
+      arg_0: app_settings.DEFAULT_MODEL_NAME
+
+tools:
+  agent_tool:
+    type: agent
+    agents: [obsidian_mate_agent]
+    params:
+      wrapper: AgentTool
+  excalidraw_tool:
+    type: mcp
+    agents: [excalidraw_interaction_agent]
+    params:
+      class: McpToolset
+      mcp_server: excalidraw_tool
+  google_search:
+    type: module
+    agents: [chat_agent]
+  obsidian_tool:
+    type: mcp
+    agents: [obsidian_interaction_agent]
+    params:
+      class: McpToolset
+      mcp_server: obsidian_tool
+  smart_notes_pipeline_tool:
+    type: agent
+    agents: [agent.smart_notes_pipeline_tool]
+    params:
+      wrapper: AgentTool
+      agent: agent.smart_notes_pipeline_tool
+  transcript_tool:
+    type: mcp
+    agents: [yt_transcript_agent]
+    params:
+      class: McpToolset
+      mcp_server: transcript_tool
+
+mcp:
+  excalidraw_tool:
+    type: process
+    agents: [excalidraw_interaction_agent]
+    params:
+      class: McpToolset
+      connection_type: StdioConnectionParams
+      command: docker
+      args: [run, -i, --rm, --network, host, -e, EXPRESS_SERVER_URL, -e, ENABLE_CANVAS_SYNC, 'ghcr.io/yctimlin/mcp_excalidraw-canvas:latest']
+      env:
+        EXPRESS_SERVER_URL: http://localhost:3000
+        ENABLE_CANVAS_SYNC: "true"
+  obsidian_tool:
+    type: process
+    agents: [obsidian_interaction_agent]
+    params:
+      class: McpToolset
+      connection_type: StdioConnectionParams
+      command: docker
+      args: [run, -i, --rm, -e, OBSIDIAN_HOST, -e, OBSIDIAN_API_KEY, mcp/obsidian]
+      env:
+        OBSIDIAN_HOST: host.docker.internal
+        OBSIDIAN_API_KEY: str(app_settings.OBSIDIAN_API_KEY.get_secret_value())
+  transcript_tool:
+    type: process
+    agents: [yt_transcript_agent]
+    params:
+      class: McpToolset
+      connection_type: StdioConnectionParams
+      command: docker
+      args: [run, -i, --rm, mcp/youtube-transcript]
+
+teams:
+  smart_notes_pipeline:
+    type: hierarchy
+    agents: [smart_notes_pipeline, text_summary_agent]
+
+imports:
+  Agent: google.adk.agents.Agent
+  agent_tool: google.adk.tools.agent_tool
+  AgentNameEnum: models.enums.AgentNameEnum
+  AgentTool: google.adk.tools.agent_tool.AgentTool
+  asynccontextmanager: contextlib.asynccontextmanager
+  base: routes.base
+  chat_agent: core.obsidian_mate.sub_agents.chat_agent.chat_agent
+  conversation_filter_agent: core.obsidian_mate.sub_agents.filter_agent.conversation_filter_agent
+  conversation_summary_agent: core.obsidian_mate.sub_agents.summary_agent.conversation_summary_agent
+  CORSMiddleware: fastapi.middleware.cors.CORSMiddleware
+  data: routes.data
+  DatabaseSessionService: google.adk.sessions.database_session_service.DatabaseSessionService
+  excalidraw_interaction_agent: core.obsidian_mate.sub_agents.excalidraw_interaction_agent.excalidraw_interaction_agent
+  excalidraw_tool: core.tools.excalidraw_interaction_tool.excalidraw_tool
+  ExtractConversationAgent: core.obsidian_mate.sub_agents.extract_conversation_agent.ExtractConversationAgent
+  FastAPI: fastapi.FastAPI
+  Gemini: google.adk.models.google_llm.Gemini
+  get_settings: utils.config_utils.get_settings
+  google_search: google.adk.tools.google_search_tool.google_search
+  InMemoryMemoryService: google.adk.memory.InMemoryMemoryService
+  LiteLlm: google.adk.models.lite_llm.LiteLlm
+  McpToolset: google.adk.tools.mcp_tool.McpToolset
+  nlp: routes.nlp
+  obsidian_interaction_agent: core.obsidian_mate.sub_agents.obsidian_interaction_agent.obsidian_interaction_agent
+  obsidian_tool: core.tools.obsidian_interaction_tool.obsidian_tool
+  os: os
+  root_agent: core.obsidian_mate.agent.root_agent
+  Runner: google.adk.runners.Runner
+  SequentialAgent: google.adk.agents.SequentialAgent
+  setup_logger: utils.logging_utils.setup_logger
+  smart_notes_pipeline: core.obsidian_mate.sub_agents.smart_notes_agent.smart_notes_pipeline
+  StdioConnectionParams: google.adk.tools.mcp_tool.mcp_session_manager.StdioConnectionParams
+  StdioServerParameters: mcp.StdioServerParameters
+  TemplateParser: stores.llm.templates.TemplateParser
+  text_summary_agent: core.obsidian_mate.sub_agents.summary_agent.text_summary_agent
+  transcript_tool: core.tools.youtube_transcript_tool.transcript_tool
+  types: google.genai.types
+  yt_transcript_agent: core.obsidian_mate.sub_agents.transcript_agent.yt_transcript_agent
+
+functions:
+  lifespan:
+    type: async
+    module: main
+    args: [app]
+  main:
+    type: sync
+    module: src.core.obsidian_mate.sub_agents.smart_notes_agent
+
+variables:
+  GOOGLE_API_KEY:
+    type: env
+    params:
+      caller: [os.environ]
+
+processes:
+  docker:
+    type: mcp
+    actions: [exec]
+    args: [[run, -i, --rm, -e, OBSIDIAN_HOST, -e, OBSIDIAN_API_KEY, mcp/obsidian], [run, -i, --rm, mcp/youtube-transcript],
+      [run, -i, --rm, --network, host, -e, EXPRESS_SERVER_URL, -e, ENABLE_CANVAS_SYNC, 'ghcr.io/yctimlin/mcp_excalidraw-canvas:latest']]
+    params:
+      caller: [StdioServerParameters]
+      shell: ["False", "False", "False"]
